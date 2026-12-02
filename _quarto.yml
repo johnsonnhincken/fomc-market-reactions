@@ -1,0 +1,12 @@
+project:
+  type: default
+  execute-dir: project
+  output-dir: .rendered
+  render:
+    - scripts/import.qmd
+    - scripts/cleaning.qmd
+format: html
+execute:
+  echo: true
+  warning: true
+  error: false
