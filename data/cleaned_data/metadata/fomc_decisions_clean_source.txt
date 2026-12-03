@@ -1,0 +1,2 @@
+Data file name: fomc_decisions_clean.csv
+Cleaning script: scripts/cleaning.qmd

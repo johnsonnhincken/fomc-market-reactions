@@ -126,7 +126,6 @@ ff_industry <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv",
 
 glimpse(ff_industry)
 
-
 ```
 
 

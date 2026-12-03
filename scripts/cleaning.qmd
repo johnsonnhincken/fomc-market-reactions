@@ -1,0 +1,87 @@
+---
+title: "Clean data"
+author: "Johnson Hincken"
+date: "2026-12-03"
+---
+
+## Setup
+Loads in packages we need for the script.
+```{r}
+library(dplyr)
+library(readr)
+library(tidyr)
+library(stringr)
+
+```
+
+## Clean 1: eco3min FOMC decisions
+This section turns the raw decision table into one clean row per FOMC decision)
+
+```{r}
+# Read the raw snapshot; eco3min writes "n.d." when no vote was taken (the change was made between meetings), 
+# so treat it as missing.
+fomc_raw <- read_csv("data/imported_data/eco3min_fomc_decisions.csv", na = c("", "n.d."), show_col_types = FALSE)
+
+# Keep the columns we need with clear snake_case names. Regime and 10y are eco3min's own analysis,
+# and Dissenters is messy text whose information is already captured by the vote count.
+fomc <- fomc_raw |>
+  select(decision_date = Decision, meeting_type = Type, decision = Outcome,
+         target_after = `Target after`, change = Change, vote = Vote, chair = Chair)
+
+# Convert the text dates (like "7 Feb 1990") into real dates so they can be compared and joined.
+# Keep Feb 4, 1994 (the first publicly announced decision) through Sep 2026 (where Fama-French data ends).
+fomc <- fomc |>
+  mutate(decision_date = as.Date(decision_date, format = "%d %b %Y")) |>
+  filter(decision_date >= as.Date("1994-02-04"), decision_date <= as.Date("2026-09-30"))
+
+# Market date = first trading day on or after the public announcement.
+# 3 conference-call decisions were announced the next day, and 15 Mar 2020 was a Sunday.
+# Every other decision was announced on a trading day, so by default, market_date = decision_date.
+fomc <- fomc |>
+  mutate(market_date = case_when(
+    decision_date == as.Date("2008-01-21") ~ as.Date("2008-01-22"),
+    decision_date == as.Date("2008-10-07") ~ as.Date("2008-10-08"),
+    decision_date == as.Date("2020-03-02") ~ as.Date("2020-03-03"),
+    decision_date == as.Date("2020-03-15") ~ as.Date("2020-03-16"),
+    .default = decision_date
+  ))
+
+# Turn the change text (e.g., "−25 bp") into a number in basis points.
+# eco3min uses a special minus sign (U+2212), so swap it for a normal "-" first,
+# otherwise parse_number() would read every cut as positive.
+# Holds have no change listed, so set them to 0.
+fomc <- fomc |>
+  mutate(change_bp = str_replace_all(change, "\u2212", "-"),
+         change_bp = parse_number(change_bp),
+         change_bp = if_else(decision == "hold", 0, change_bp)) |>
+  select(-change)
+
+# The target is a single rate before Dec 2008 (like "3.25%") and a range after (like "0.00–0.25%").
+# target_low = the number at the start; target_high = the number right before the "%" at the end.
+# For a single rate, both patterns find the same number, so low = high.
+fomc <- fomc |>
+  mutate(target_low = parse_number(str_extract(target_after, "^[0-9.]+")),
+         target_high = parse_number(str_extract(target_after, "[0-9.]+%$"))) |>
+  select(-target_after)
+
+# Split the vote (like "8–2") into votes for and votes against.
+# votes_for = the number at the start; votes_against = the number at the end.
+# vote_type: "unanimous" if no one voted against, otherwise "split".
+# The 6 decisions with no vote (made between meetings) stay NA in all three columns.
+fomc <- fomc |>
+  mutate(votes_for = parse_number(str_extract(vote, "^[0-9]+")),
+         votes_against = parse_number(str_extract(vote, "[0-9]+$")),
+         vote_type = if_else(votes_against == 0, "unanimous", "split")) |>
+  select(-vote)
+
+# Put the columns in a logical order: dates first, then the decision, then the vote
+fomc <- fomc |>
+  select(decision_date, market_date, meeting_type, decision, change_bp,
+         target_low, target_high, votes_for, votes_against, vote_type, chair)
+
+glimpse(fomc)
+
+write_csv(fomc, "data/cleaned_data/fomc_decisions_clean.csv")
+
+```
+
