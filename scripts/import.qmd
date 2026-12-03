@@ -1,0 +1,37 @@
+---
+title: "Import data"
+author: "Johnson Hincken"
+date: "2026-12-02"
+---
+
+## Setup
+Loads in packages we need for the script.
+```{r}
+library(rvest)
+library(dplyr)
+library(readr)
+```
+
+## Scrape 1: eco3min FOMC decisions
+Scrapes the eco3min website, which lists every FOMC rate decision since 1990 (including holds) with votes, dissenters, and the Fed chair. This table is the base of the dataset, since each decision becomes one row. The code saves the page's second HTML table to a CSV without changing it.
+
+```{r}
+
+eco3min_url <- 'https://eco3min.fr/en/every-fomc-rate-decision-since-1990/'
+eco3min_page <- read_html(eco3min_url)
+eco3min_tables <- html_table(eco3min_page)
+
+# The page has 3 tables; the 2nd one is the complete table with every decision, including holds.
+eco3min_decisions <- eco3min_tables[[2]]
+
+glimpse(eco3min_decisions)
+write_csv(eco3min_decisions, "data/imported_data/eco3min_fomc_decisions.csv")
+```
+
+## Scrape 2: NBER recession dates
+(add tomorrow)
+
+```{r}
+
+```
+

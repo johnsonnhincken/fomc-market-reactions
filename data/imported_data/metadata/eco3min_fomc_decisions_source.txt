@@ -1,0 +1,11 @@
+Data file name: data/imported_data/eco3min_fomc_decisions.csv
+
+Source: Eco3min is an independent macro-financial research and data site. 
+        Its page "Every FOMC rate decision since 1990" lists each FOMC decision 
+        with outcome, target rate, vote, dissenters, and chair. I scraped the 
+        page's 2nd HTML table with the rvest package and saved it unchanged as 
+        a CSV (317 decisions, Feb 1990 to Oct 2026).
+        
+URL: https://eco3min.fr/en/every-fomc-rate-decision-since-1990/
+Date accessed: 2026-12-02
+Import script: scripts/import.qmd
