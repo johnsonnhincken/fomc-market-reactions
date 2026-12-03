@@ -10,6 +10,9 @@ Loads in packages we need for the script.
 library(rvest)
 library(dplyr)
 library(readr)
+library(httr2)
+library(jsonlite)
+library(tidyr)
 ```
 
 ## Scrape 1: eco3min FOMC decisions
@@ -42,5 +45,49 @@ nber_recessions <- nber_tables[[1]]
 
 glimpse(nber_recessions)
 write_csv(nber_recessions, "data/imported_data/nber_recession_dates.csv")
+```
+
+## API: FRED Treasury yields and VIX
+FRED is the St. Louis Fed's economic data service. I am pulling the 2-year yield, 10-year yield, and VIX data to measure how markets moved on each rate decision day.
+```{r}
+
+# Read the API key from the private .Renviron file so it never appears in the code
+fred_key <- Sys.getenv("FRED_API_KEY")
+
+# Base address for the FRED API service
+fred_base_request <- request("https://api.stlouisfed.org/fred")
+
+# Function: request one FRED series, parse the JSON, and rectangle it into one row per day
+get_fred_series <- function(series) {
+  fred_json_text <- fred_base_request |>
+    req_url_path_append("series/observations") |>
+    req_url_query(series_id = series,
+                  api_key = fred_key,
+                  file_type = "json",
+                  observation_start = "1994-01-01") |>
+    req_perform() |>
+    resp_body_string()
+
+  fred_parsed <- parse_json(fred_json_text)
+
+  # One parent row per series, then open the collection longer and each record wider
+  tibble(series_id = series,
+         observations = list(fred_parsed[["observations"]])) |>
+    unnest_longer(observations) |>
+    unnest_wider(observations)
+}
+
+# One API query per series: 2-year yield, 10-year yield, VIX
+fred_dgs2  <- get_fred_series("DGS2")
+fred_dgs10 <- get_fred_series("DGS10")
+fred_vix   <- get_fred_series("VIXCLS")
+
+# Stack the three tables into one raw table; series_id tells them apart
+fred_series <- bind_rows(fred_dgs2, fred_dgs10, fred_vix)
+
+glimpse(fred_series)
+write_csv(fred_series, "data/imported_data/fred_series.csv")
+
+
 ```
 

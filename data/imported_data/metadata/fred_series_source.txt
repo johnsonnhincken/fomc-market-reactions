@@ -1,0 +1,20 @@
+Data file name: data/imported_data/fred_series.csv
+Source: FRED (Federal Reserve Economic Data) is the St. Louis Fed's economic data service. 
+        I queried the FRED API's series/observations endpoint three times with the httr2 
+        package, once per series: DGS2 (2-year Treasury yield, percent), DGS10 (10-year 
+        Treasury yield, percent), and VIXCLS (CBOE VIX daily close, index points), each 
+        from 1994-01-01 to the latest available date (2026-12-01). Each JSON reply was 
+        parsed with jsonlite, rectangled with tidyr into one row per series per day, 
+        stacked with bind_rows, and saved without changing any values. FRED lists every 
+        weekday; days with no data (market holidays) have the value ".". Reproducing this 
+        import requires a free FRED API key saved as FRED_API_KEY in a .Renviron file in 
+        the project folder.
+      
+URL: https://api.stlouisfed.org/fred/series/observations
+Series pages: 
+  https://fred.stlouisfed.org/series/DGS2
+  https://fred.stlouisfed.org/series/DGS10
+  https://fred.stlouisfed.org/series/VIXCLS
+  
+Date accessed: 2026-12-02
+Import script: scripts/import.qmd
