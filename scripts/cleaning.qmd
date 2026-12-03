@@ -85,3 +85,27 @@ write_csv(fomc, "data/cleaned_data/fomc_decisions_clean.csv")
 
 ```
 
+## Clean 2: NBER recession dates
+
+```{r}
+
+# Read the raw NBER table
+nber_raw <- read_csv("data/imported_data/nber_recession_dates.csv", show_col_types = FALSE)
+
+# Keep only real recession rows (they start with "Month YYYY"), dropping the header text, blank row, and summary averages.
+# Turn each peak and trough "Month YYYY" into a real date (day 1 of that month), and keep just those two dates.
+nber <- nber_raw |>
+  filter(str_detect(X1, "^[A-Za-z]+ [0-9]{4}")) |>
+  mutate(peak_month = str_extract(X1, "^[A-Za-z]+ [0-9]{4}"),
+         trough_month = str_extract(X2, "^[A-Za-z]+ [0-9]{4}"),
+         peak_date = as.Date(str_c("1 ", peak_month), format = "%d %B %Y"),
+         trough_date = as.Date(str_c("1 ", trough_month), format = "%d %B %Y")) |>
+  select(peak_date, trough_date)
+
+# Save the cleaned recession dates
+write_csv(nber, "data/cleaned_data/nber_recessions_clean.csv")
+
+glimpse(nber)
+
+```
+

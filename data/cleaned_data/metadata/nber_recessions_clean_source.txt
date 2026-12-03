@@ -1,0 +1,2 @@
+Data file name: nber_recessions_clean.csv
+Cleaning script: scripts/cleaning.qmd
