@@ -29,9 +29,18 @@ write_csv(eco3min_decisions, "data/imported_data/eco3min_fomc_decisions.csv")
 ```
 
 ## Scrape 2: NBER recession dates
-(add tomorrow)
+Scrapes the NBER business cycle dates page. NBER (National Bureau of Economic Research) is the official group that dates U.S. recessions, and its table lists each recession's start (peak) and end (trough) month since 1854. This lets the final dataset flag whether each FOMC decision happened during a recession. The table is saved unchanged; its messy headers and summary rows are cleaned in cleaning.qmd.
 
 ```{r}
 
+nber_url <- 'https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions'
+nber_page <- read_html(nber_url)
+nber_tables <- html_table(nber_page)
+
+# html_table() returns a list; the page has only 1 table, so take the 1st.
+nber_recessions <- nber_tables[[1]]
+
+glimpse(nber_recessions)
+write_csv(nber_recessions, "data/imported_data/nber_recession_dates.csv")
 ```
 

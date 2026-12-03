@@ -1,0 +1,11 @@
+Data file name: data/imported_data/nber_recession_dates.csv
+Source: The National Bureau of Economic Research (NBER) is the official group 
+        that dates U.S. business cycles. Its page "US Business Cycle Expansions 
+        and Contractions" lists the peak (start) and trough (end) month of every 
+        U.S. recession since 1854. I scraped the page's only HTML table with the 
+        rvest package and saved it unchanged as a CSV. The NBER table was last 
+        updated on 2023-03-14; its most recent recession ends in April 2020.
+        
+URL: https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions
+Date accessed: 2026-12-02
+Import script: scripts/import.qmd
