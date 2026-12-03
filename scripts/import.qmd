@@ -49,6 +49,7 @@ write_csv(nber_recessions, "data/imported_data/nber_recession_dates.csv")
 
 ## API: FRED Treasury yields and VIX
 FRED is the St. Louis Fed's economic data service. I am pulling the 2-year yield, 10-year yield, and VIX data to measure how markets moved on each rate decision day.
+
 ```{r}
 
 # Read the API key from the private .Renviron file so it never appears in the code
@@ -88,6 +89,44 @@ fred_series <- bind_rows(fred_dgs2, fred_dgs10, fred_vix)
 glimpse(fred_series)
 write_csv(fred_series, "data/imported_data/fred_series.csv")
 
+```
+
+## File Import: Fama-French data library 
+The Fama-French data library is Kenneth French's free research data at Dartmouth. The 3-factor daily file has the market's daily excess return (Mkt-RF) and the risk-free rate (RF) since 1926, which are used to calculate the total market return. The 12-industry daily file has daily returns for 12 industry portfolios since 1926. Together they show how the overall stock market and each sector moved on each FOMC decision day.
+
+```{r}
+
+# The 3-factor file is posted as a zip; download it to a temporary file, then extract the CSV into imported_data
+ff_factors_url <- "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
+ff_factors_zip <- tempfile(fileext = ".zip")
+
+download.file(ff_factors_url, ff_factors_zip, mode = "wb")
+unzip(ff_factors_zip, exdir = "data/imported_data")
+
+# The file starts with 4 lines of notes, so skip them; the column header is on line 5
+ff_factors <- read_csv("data/imported_data/F-F_Research_Data_Factors_daily.csv",
+                       skip = 4, show_col_types = FALSE)
+
+glimpse(ff_factors)
 
 ```
+
+```{r}
+
+# The 12-industry daily file is also a zip; same download-and-extract steps as the 3-factor file
+ff_industry_url <- "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/12_Industry_Portfolios_daily_CSV.zip"
+ff_industry_zip <- tempfile(fileext = ".zip")
+
+download.file(ff_industry_url, ff_industry_zip, mode = "wb")
+unzip(ff_industry_zip, exdir = "data/imported_data")
+
+# The file starts with 9 lines of notes, so skip them; the column header is on line 10
+ff_industry <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv",
+                        skip = 9, show_col_types = FALSE)
+
+glimpse(ff_industry)
+
+
+```
+
 

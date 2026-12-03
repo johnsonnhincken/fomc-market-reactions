@@ -1,0 +1,14 @@
+Data file name: data/imported_data/12_Industry_Portfolios_Daily.csv
+Source: Kenneth R. French Data Library (Tuck School of Business at Dartmouth), 
+        "12 Industry Portfolios [Daily]." I downloaded the zip file with download.file() 
+        and extracted the CSV unchanged with unzip(). The file was built from the 202609 
+        CRSP database and covers 1926-07-01 to 2026-09-30. It contains daily returns, in 
+        percent, for 12 industry portfolios (NoDur, Durbl, Manuf, Enrgy, Chems, BusEq, Telcm, 
+        Utils, Shops, Hlth, Money, Other). The file has two tables stacked: value-weighted 
+        returns first, then equal-weighted returns, each with its own title line and header. 
+        It begins with 9 lines of notes, and missing values are coded as -99.99 or -999.
+
+URL: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/12_Industry_Portfolios_daily_CSV.zip
+Data library page: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+Date accessed: 2026-12-03
+Import script: scripts/import.qmd

@@ -1,0 +1,12 @@
+Data file name: data/imported_data/F-F_Research_Data_Factors_daily.csv
+Source: Kenneth R. French Data Library (Tuck School of Business at Dartmouth), 
+        "Fama/French 3 Factors [Daily]." I downloaded the zip file with download.file() 
+        and extracted the CSV unchanged with unzip(). The file was built from the 202609 
+        CRSP database and covers 1926-07-01 to 2026-09-30. Columns: date (YYYYMMDD), 
+        Mkt-RF (market return minus the risk-free rate), SMB, HML, and RF (risk-free rate), 
+        all daily returns in percent. The file begins with 4 lines of notes and ends with a copyright line.
+
+URL: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip
+Data library page: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+Date accessed: 2026-12-03
+Import script: scripts/import.qmd
