@@ -139,6 +139,28 @@ write_csv(fred, "data/cleaned_data/fred_changes_clean.csv")
 glimpse(fred)
 ```
 
+## Clean 4: Fama-French 3 factors (market return)
+
+```{r}
+
+# Read the 3-factor file; the first 4 lines are notes, so they are skipped
+ff_factors_raw <- read_csv("data/imported_data/F-F_Research_Data_Factors_daily.csv", skip = 4, show_col_types = FALSE)
+
+# Name the date column, drop the copyright line (keep only 8-digit dates), turn YYYYMMDD into real dates,
+# keep 1994 onward, and add Mkt-RF back to RF to get the total market return in percent
+ff_factors <- ff_factors_raw |>
+  rename(date = `...1`) |>
+  filter(str_detect(date, "^[0-9]{8}$")) |>
+  mutate(date = as.Date(date, format = "%Y%m%d")) |>
+  filter(date >= as.Date("1994-01-01")) |>
+  mutate(mkt_return = `Mkt-RF` + RF) |>
+  select(date, mkt_return)
+
+write_csv(ff_factors, "data/cleaned_data/ff_market_return_clean.csv")
+
+glimpse(ff_factors)
+```
+
 
 
 
