@@ -160,6 +160,32 @@ write_csv(ff_factors, "data/cleaned_data/ff_market_return_clean.csv")
 
 glimpse(ff_factors)
 ```
+## Clean 5: Fama-French 12 industries (the last cleaning section)
+
+```{r}
+# Read the 12-industry file; the first 9 lines are notes, so skip them
+ff_industry_raw <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv", skip = 9, show_col_types = FALSE)
+
+# Name the date column and keep only 8-digit dates (drops the copyright, section title, and blank lines).
+# The file stacks value-weighted then equal-weighted returns, so each date appears twice, so using distinct() keeps
+# the first (value-weighted) row. Then convert dates, keep 1994 and onward, and give each industry a clear name.
+ff_industry <- ff_industry_raw |>
+  rename(date = `...1`) |>
+  filter(str_detect(date, "^[0-9]{8}$")) |>
+  distinct(date, .keep_all = TRUE) |>
+  mutate(date = as.Date(date, format = "%Y%m%d")) |>
+  filter(date >= as.Date("1994-01-01")) |>
+  select(date,
+         nondurables_return = NoDur, durables_return = Durbl, manufacturing_return = Manuf,
+         energy_return = Enrgy, chemicals_return = Chems, business_equipment_return = BusEq,
+         telecom_return = Telcm, utilities_return = Utils, retail_return = Shops,
+         healthcare_return = Hlth, finance_return = Money, other_return = Other)
+
+write_csv(ff_industry, "data/cleaned_data/ff_industry_returns_clean.csv")
+
+glimpse(ff_industry)
+
+```
 
 
 
