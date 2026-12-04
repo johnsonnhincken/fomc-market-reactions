@@ -16,7 +16,7 @@ library(tidyr)
 ```
 
 ## Scrape 1: eco3min FOMC decisions
-Scrapes the eco3min website, which lists every FOMC rate decision since 1990 (including holds) with votes, dissenters, and the Fed chair. This table is the base of the dataset, since each decision becomes one row. The code saves the page's second HTML table to a CSV without changing it.
+Scrapes the eco3min website, which lists every FOMC rate decision since 1990 (including holds) with votes, dissenters, and the Fed chair. This table is the base of the dataset, since each decision becomes one row. 
 
 ```{r}
 
@@ -24,7 +24,7 @@ eco3min_url <- 'https://eco3min.fr/en/every-fomc-rate-decision-since-1990/'
 eco3min_page <- read_html(eco3min_url)
 eco3min_tables <- html_table(eco3min_page)
 
-# The page has 3 tables; the 2nd one is the complete table with every decision, including holds.
+# The page has 3 tables, the 2nd one is the complete table with every decision, including holds.
 eco3min_decisions <- eco3min_tables[[2]]
 
 glimpse(eco3min_decisions)
@@ -32,7 +32,7 @@ write_csv(eco3min_decisions, "data/imported_data/eco3min_fomc_decisions.csv")
 ```
 
 ## Scrape 2: NBER recession dates
-Scrapes the NBER business cycle dates page. NBER (National Bureau of Economic Research) is the official group that dates U.S. recessions, and its table lists each recession's start (peak) and end (trough) month since 1854. This lets the final dataset flag whether each FOMC decision happened during a recession. The table is saved unchanged; its messy headers and summary rows are cleaned in cleaning.qmd.
+Scrapes the NBER business cycle dates page. NBER (National Bureau of Economic Research) is the official group that dates U.S. recessions, and its table lists each recession's start (peak) and end (trough) month since 1854. This lets the final dataset show whether each FOMC decision happened during a recession.
 
 ```{r}
 
@@ -40,7 +40,7 @@ nber_url <- 'https://www.nber.org/research/data/us-business-cycle-expansions-and
 nber_page <- read_html(nber_url)
 nber_tables <- html_table(nber_page)
 
-# html_table() returns a list; the page has only 1 table, so take the 1st.
+# html_table() returns a list, the page has only 1 table, so take the 1st.
 nber_recessions <- nber_tables[[1]]
 
 glimpse(nber_recessions)
@@ -52,7 +52,7 @@ FRED is the St. Louis Fed's economic data service. I am pulling the 2-year yield
 
 ```{r}
 
-# Read the API key from the private .Renviron file so it never appears in the code
+# Read the API key from the private .Renviron file so it never appears in the code. .Renviron file is added to .gitignore file.
 fred_key <- Sys.getenv("FRED_API_KEY")
 
 # Base address for the FRED API service
@@ -83,7 +83,7 @@ fred_dgs2  <- get_fred_series("DGS2")
 fred_dgs10 <- get_fred_series("DGS10")
 fred_vix   <- get_fred_series("VIXCLS")
 
-# Stack the three tables into one raw table; series_id tells them apart
+# Stack the three tables into one raw table. The series_id tells them apart.
 fred_series <- bind_rows(fred_dgs2, fred_dgs10, fred_vix)
 
 glimpse(fred_series)
@@ -96,14 +96,14 @@ The Fama-French data library is Kenneth French's free research data at Dartmouth
 
 ```{r}
 
-# The 3-factor file is posted as a zip; download it to a temporary file, then extract the CSV into imported_data
+# The 3-factor file is posted as a zip. Download it to a temporary file, then extract the CSV into imported_data.
 ff_factors_url <- "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
 ff_factors_zip <- tempfile(fileext = ".zip")
 
 download.file(ff_factors_url, ff_factors_zip, mode = "wb")
 unzip(ff_factors_zip, exdir = "data/imported_data")
 
-# The file starts with 4 lines of notes, so skip them; the column header is on line 5
+# The file starts with 4 lines of notes, so skip them. The column header is on line 5.
 ff_factors <- read_csv("data/imported_data/F-F_Research_Data_Factors_daily.csv",
                        skip = 4, show_col_types = FALSE)
 
@@ -113,14 +113,14 @@ glimpse(ff_factors)
 
 ```{r}
 
-# The 12-industry daily file is also a zip; same download-and-extract steps as the 3-factor file
+# The 12-industry daily file is also a zip. Use the same download-and-extract steps as the 3-factor file.
 ff_industry_url <- "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/12_Industry_Portfolios_daily_CSV.zip"
 ff_industry_zip <- tempfile(fileext = ".zip")
 
 download.file(ff_industry_url, ff_industry_zip, mode = "wb")
 unzip(ff_industry_zip, exdir = "data/imported_data")
 
-# The file starts with 9 lines of notes, so skip them; the column header is on line 10
+# The file starts with 9 lines of notes, so skip them. The column header is on line 10.
 ff_industry <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv",
                         skip = 9, show_col_types = FALSE)
 

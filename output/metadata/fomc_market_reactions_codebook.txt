@@ -1,0 +1,155 @@
+Codebook: fomc_market_reactions.csv
+
+One row represents one FOMC interest rate decision from 4 Feb 1994 to 16 Sep 2026,
+with the market reaction on the first trading day on or after the decision was announced.
+Rows: 270. Columns: 28.
+
+Variable: decision_date
+Type: date
+Description: Date of the FOMC decision (YYYY-MM-DD), as listed by eco3min.
+
+Variable: market_date
+Type: date
+Description: First trading day on or after the public announcement; all market columns are
+matched on this date. Equal to decision_date except for 4 decisions: three conference calls
+announced the next morning (2008-01-21, 2008-10-07, 2020-03-02) and one Sunday decision
+(2020-03-15). Checked against Fed press release dates for unscheduled meetings.
+
+Variable: meeting_type
+Type: nominal
+Description: "scheduled" (regular FOMC meeting) or "unscheduled" (emergency or conference-call decision).
+
+Variable: decision
+Type: nominal
+Description: Outcome of the decision: "hike", "cut", or "hold".
+
+Variable: change_bp
+Type: discrete
+Description: Change in the federal funds target in basis points (1 bp = 0.01 percentage point).
+Negative = cut, 0 = hold. Measured on the upper bound of the target range.
+
+Variable: target_low
+Type: continuous
+Description: Lower bound of the federal funds target after the decision, in percent.
+Before Dec 2008 the Fed set a single target rate, so target_low equals target_high.
+
+Variable: target_high
+Type: continuous
+Description: Upper bound of the federal funds target after the decision, in percent.
+
+Variable: votes_for
+Type: discrete
+Description: Number of FOMC members voting for the decision. NA for 6 decisions where
+eco3min reports no vote count ("n.d."); 5 of these were unscheduled moves made between meetings.
+
+Variable: votes_against
+Type: discrete
+Description: Number of FOMC members dissenting. NA for the same 6 decisions as votes_for.
+
+Variable: vote_type
+Type: nominal
+Description: "unanimous" if votes_against is 0, otherwise "split". NA when no vote count is reported.
+
+Variable: chair
+Type: nominal
+Description: Last name of the Fed Chair at the time of the decision.
+
+Variable: in_recession
+Type: nominal
+Description: TRUE if market_date falls in an NBER recession, otherwise FALSE. Following NBER's
+convention, the peak month is the last month of expansion and the trough month is the last
+month of recession (the same rule as FRED's USREC series). NBER announces recession dates months
+after they happen, so this column reflects hindsight; decisions after April 2020 are FALSE because
+NBER had not dated any later recession as of the data access date.
+Sources: https://www.nber.org/research/business-cycle-dating ; https://fred.stlouisfed.org/series/USREC
+
+Variable: mkt_return
+Type: continuous
+Description: Total U.S. stock market return on market_date, in percent. Calculated as Mkt-RF + RF
+from the Fama-French 3-factor file: Mkt-RF is the market's return above the risk-free rate, and RF
+is the risk-free rate (the daily return on a one-month U.S. Treasury bill), so adding them gives
+the market's total return. "The market" is the value-weighted average of all U.S. companies'
+ordinary common stock (CRSP share codes 10 and 11) listed on the NYSE, AMEX, or NASDAQ. CRSP is
+the Center for Research in Security Prices (University of Chicago), the standard database of U.S.
+stock prices in finance research. Share codes 10 and 11 exclude ETFs, REITs, closed-end funds,
+foreign shares (ADRs), and units. This covers thousands of companies, far more than the S&P 500,
+but because it is value-weighted, large companies count most and it moves very closely with the
+S&P 500. T-bill data are from Ibbotson Associates through May 2024 and from the ICE BofA US
+1-Month Treasury Bill Index starting June 2024.
+Source: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors.html
+
+Variable: yield_2yr_change_bp
+Type: continuous
+Description: Change in the 2-year U.S. Treasury yield from the previous trading day, in basis points
+(1 bp = 0.01 percentage point). Source: FRED series DGS2, https://fred.stlouisfed.org/series/DGS2
+
+Variable: yield_10yr_change_bp
+Type: continuous
+Description: Change in the 10-year U.S. Treasury yield from the previous trading day, in basis points.
+Source: FRED series DGS10, https://fred.stlouisfed.org/series/DGS10
+
+Variable: vix_change_pts
+Type: continuous
+Description: Change in the VIX (the CBOE Volatility Index, a measure of expected stock market
+volatility) from the previous trading day, in index points.
+Source: FRED series VIXCLS, https://fred.stlouisfed.org/series/VIXCLS
+
+Variable: nondurables_return
+Type: continuous
+Description: Daily value-weighted return (%) of Consumer Nondurables: food, tobacco, textiles,
+apparel, leather, toys.
+
+Variable: durables_return
+Type: continuous
+Description: Daily value-weighted return (%) of Consumer Durables: cars, TVs, furniture,
+household appliances.
+
+Variable: manufacturing_return
+Type: continuous
+Description: Daily value-weighted return (%) of Manufacturing: machinery, trucks, planes,
+office furniture, paper, commercial printing.
+
+Variable: energy_return
+Type: continuous
+Description: Daily value-weighted return (%) of oil, gas, and coal extraction and products.
+
+Variable: chemicals_return
+Type: continuous
+Description: Daily value-weighted return (%) of chemicals and allied products.
+
+Variable: business_equipment_return
+Type: continuous
+Description: Daily value-weighted return (%) of Business Equipment: computers, software,
+electronic equipment.
+
+Variable: telecom_return
+Type: continuous
+Description: Daily value-weighted return (%) of telephone and television transmission.
+
+Variable: utilities_return
+Type: continuous
+Description: Daily value-weighted return (%) of utilities.
+
+Variable: retail_return
+Type: continuous
+Description: Daily value-weighted return (%) of wholesale, retail, and some services
+(laundries, repair shops).
+
+Variable: healthcare_return
+Type: continuous
+Description: Daily value-weighted return (%) of healthcare, medical equipment, and drugs.
+
+Variable: finance_return
+Type: continuous
+Description: Daily value-weighted return (%) of finance.
+
+Variable: other_return
+Type: continuous
+Description: Daily value-weighted return (%) of all other industries: mines, construction,
+building materials, transportation, hotels, business services, entertainment.
+
+Industry returns come from the Fama-French 12 Industry Portfolios (daily, value-weighted).
+Each NYSE, AMEX, and NASDAQ stock is assigned to an industry by its SIC code.
+Industry definitions: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Siccodes12.zip
+
+

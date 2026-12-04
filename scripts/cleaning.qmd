@@ -15,11 +15,10 @@ library(stringr)
 ```
 
 ## Clean 1: eco3min FOMC decisions
-This section turns the raw decision table into one clean row per FOMC decision)
+This section turns the raw decision table into one clean row per FOMC decision.
 
 ```{r}
-# Read the raw snapshot; eco3min writes "n.d." when no vote was taken (the change was made between meetings), 
-# so treat it as missing.
+# Read the raw data, eco3min writes "n.d." when no vote count is reported, so treat it as missing.
 fomc_raw <- read_csv("data/imported_data/eco3min_fomc_decisions.csv", na = c("", "n.d."), show_col_types = FALSE)
 
 # Keep the columns we need with clear snake_case names. Regime and 10y are eco3min's own analysis,
@@ -47,7 +46,7 @@ fomc <- fomc |>
     .default = decision_date
   ))
 
-# Turn the change text (e.g., "−25 bp") into a number in basis points.
+# Turn the change text (like "−25 bp") into a number in basis points.
 # eco3min uses a special minus sign (U+2212), so swap it for a normal "-" first,
 # otherwise parse_number() would read every cut as positive.
 # Holds have no change listed, so set them to 0.
@@ -58,7 +57,7 @@ fomc <- fomc |>
   select(-change)
 
 # The target is a single rate before Dec 2008 (like "3.25%") and a range after (like "0.00–0.25%").
-# target_low = the number at the start; target_high = the number right before the "%" at the end.
+# target_low = the number at the start, target_high = the number right before the "%" at the end.
 # For a single rate, both patterns find the same number, so low = high.
 fomc <- fomc |>
   mutate(target_low = parse_number(str_extract(target_after, "^[0-9.]+")),
@@ -66,9 +65,9 @@ fomc <- fomc |>
   select(-target_after)
 
 # Split the vote (like "8–2") into votes for and votes against.
-# votes_for = the number at the start; votes_against = the number at the end.
+# votes_for = the number at the start, votes_against = the number at the end.
 # vote_type: "unanimous" if no one voted against, otherwise "split".
-# The 6 decisions with no vote (made between meetings) stay NA in all three columns.
+# The 6 decisions with no reported vote count stay NA in all three columns.
 fomc <- fomc |>
   mutate(votes_for = parse_number(str_extract(vote, "^[0-9]+")),
          votes_against = parse_number(str_extract(vote, "[0-9]+$")),
@@ -87,7 +86,7 @@ write_csv(fomc, "data/cleaned_data/fomc_decisions_clean.csv")
 ```
 
 ## Clean 2: NBER recession dates
-Clean the NBER business-cycle table down to one row per U.S. recession, with its peak and trough dates, so each FOMC decision can later be flagged as happening during a recession or not.
+Clean the NBER business-cycle table down to one row per U.S. recession, with its peak and trough dates, so each FOMC decision can later be marked as happening during a recession or not.
 ```{r}
 
 # Read the raw NBER table
@@ -114,10 +113,10 @@ glimpse(nber)
 Turn the stacked FRED file into one row per trading day with the daily change in the 2-year yield, the 10-year yield (both in basis points), and the VIX (in index points).
 ```{r}
 
-# Read the raw FRED file; FRED writes "." on days with no data (holidays), so treat it as missing
+# Read the raw FRED file, FRED writes "." on days with no data (holidays), so treat it as missing.
 fred_raw <- read_csv("data/imported_data/fred_series.csv", na = c("", "."), show_col_types = FALSE)
 
-# Keep the series name, date, and value; drop holiday rows with no value; compute each series' daily change
+# Keep the series name, date, and value. Drop holiday rows with no value. Compute each series' daily change
 # (today minus the previous trading day). Then spread the 3 series into their own columns, one row per date.
 fred <- fred_raw |>
   select(series_id, date, value) |>
@@ -127,13 +126,13 @@ fred <- fred_raw |>
   ungroup() |>
   pivot_wider(id_cols = date, names_from = series_id, values_from = change)
 
-# Yields are in percent, so multiply by 100 to get basis points; VIX stays in index points.
+# Yields are in percent, so multiply by 100 to get basis points. VIX stays in index points.
 # Round to whole-number bp for yields and 2 decimals for VIX, and give each column a name with its unit (either bp or pts).
 fred <- fred |>
-  mutate(dgs2_change_bp = round(DGS2 * 100),
-         dgs10_change_bp = round(DGS10 * 100),
+    mutate(yield_2yr_change_bp = round(DGS2 * 100),
+         yield_10yr_change_bp = round(DGS10 * 100),
          vix_change_pts = round(VIXCLS, 2)) |>
-  select(date, dgs2_change_bp, dgs10_change_bp, vix_change_pts)
+  select(date, yield_2yr_change_bp, yield_10yr_change_bp, vix_change_pts)
 
 write_csv(fred, "data/cleaned_data/fred_changes_clean.csv")
 
@@ -144,11 +143,11 @@ glimpse(fred)
 Turn the Fama-French 3-factor file into one row per trading day since 1994 with the total U.S. stock market return (Mkt-RF + RF) in percent.
 ```{r}
 
-# Read the 3-factor file; the first 4 lines are notes, so they are skipped
+# Read the 3-factor file. The first 4 lines are notes, so they are skipped.
 ff_factors_raw <- read_csv("data/imported_data/F-F_Research_Data_Factors_daily.csv", skip = 4, show_col_types = FALSE)
 
 # Name the date column, drop the copyright line (keep only 8-digit dates), turn YYYYMMDD into real dates,
-# keep 1994 onward, and add Mkt-RF back to RF to get the total market return in percent
+# keep 1994 and onward, and add Mkt-RF back to RF to get the total market return in percent.
 ff_factors <- ff_factors_raw |>
   rename(date = `...1`) |>
   filter(str_detect(date, "^[0-9]{8}$")) |>
@@ -164,7 +163,7 @@ glimpse(ff_factors)
 ## Clean 5: Fama-French 12 industries (the last cleaning section)
 Turn the Fama-French 12-industry file into one row per trading day since 1994 with each industry's value-weighted daily return in percent.
 ```{r}
-# Read the 12-industry file; the first 9 lines are notes, so skip them
+# Read the 12-industry file. The first 9 lines are notes, so skip them.
 ff_industry_raw <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv", skip = 9, show_col_types = FALSE)
 
 # Name the date column and keep only 8-digit dates (drops the copyright, section title, and blank lines).
@@ -189,12 +188,12 @@ glimpse(ff_industry)
 ```
 
 ## Join: final dataset
-Combine the cleaned tables into one final dataset with one row per FOMC decision: add an NBER recession flag, then attach that day's market return, Treasury yield and VIX changes, and 12 industry returns by market_date.
+Combine the cleaned tables into one final dataset with one row per FOMC decision. Add an in_recession column from the NBER dates, then attach that day's market return, Treasury yield and VIX changes, and 12 industry returns by market_date.
 ```{r}
-# NBER dates recessions by month; by its convention, a recession runs from the month after the peak through
+# NBER dates recessions by month. By its convention, a recession runs from the month after the peak through
 # the trough month (FRED calls this the trough method). Turn each market_date into the first day of its month
-# so it can be compared with the NBER months, join each decision to any recession it falls inside,
-# mark in_recession TRUE if it matched one, then drop the helper columns because we don't need them.
+# so it can be compared with the NBER months (1st day of the month format), join each decision to any recession it 
+# falls inside, mark in_recession TRUE if it matched one, then drop the helper columns because we don't need them.
 fomc_final <- fomc |>
   mutate(market_month = as.Date(format(market_date, "%Y-%m-01"))) |>
   left_join(nber, join_by(market_month > peak_date, market_month <= trough_date)) |>
@@ -202,7 +201,7 @@ fomc_final <- fomc |>
   select(-market_month, -peak_date, -trough_date)
 
 # Attach each decision's market reaction: total market return, yield and VIX changes, and the 12 industry returns,
-# which are all matched on market_date (the first trading day on or after the announcement).
+# which are all matched on market_date (the first trading day on or after the FOMC announcement).
 fomc_final <- fomc_final |>
   left_join(ff_factors, join_by(market_date == date)) |>
   left_join(fred, join_by(market_date == date)) |>
@@ -211,4 +210,5 @@ fomc_final <- fomc_final |>
 write_csv(fomc_final, "output/fomc_market_reactions.csv")
 
 glimpse(fomc_final)
+
 ```
