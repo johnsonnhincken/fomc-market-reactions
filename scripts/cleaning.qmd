@@ -86,7 +86,7 @@ write_csv(fomc, "data/cleaned_data/fomc_decisions_clean.csv")
 ```
 
 ## Clean 2: NBER recession dates
-
+Clean the NBER business-cycle table down to one row per U.S. recession, with its peak and trough dates, so each FOMC decision can later be flagged as happening during a recession or not.
 ```{r}
 
 # Read the raw NBER table
@@ -108,4 +108,37 @@ write_csv(nber, "data/cleaned_data/nber_recessions_clean.csv")
 glimpse(nber)
 
 ```
+
+## Clean 3: FRED series
+Turn the stacked FRED file into one row per trading day with the daily change in the 2-year yield, the 10-year yield (both in basis points), and the VIX (in index points).
+```{r}
+
+# Read the raw FRED file; FRED writes "." on days with no data (holidays), so treat it as missing
+fred_raw <- read_csv("data/imported_data/fred_series.csv", na = c("", "."), show_col_types = FALSE)
+
+# Keep the series name, date, and value; drop holiday rows with no value; compute each series' daily change
+# (today minus the previous trading day). Then spread the 3 series into their own columns, one row per date.
+fred <- fred_raw |>
+  select(series_id, date, value) |>
+  filter(!is.na(value)) |>
+  group_by(series_id) |>
+  mutate(change = value - lag(value)) |>
+  ungroup() |>
+  pivot_wider(id_cols = date, names_from = series_id, values_from = change)
+
+# Yields are in percent, so multiply by 100 to get basis points; VIX stays in index points.
+# Round to whole-number bp for yields and 2 decimals for VIX, and give each column a name with its unit (either bp or pts).
+fred <- fred |>
+  mutate(dgs2_change_bp = round(DGS2 * 100),
+         dgs10_change_bp = round(DGS10 * 100),
+         vix_change_pts = round(VIXCLS, 2)) |>
+  select(date, dgs2_change_bp, dgs10_change_bp, vix_change_pts)
+
+write_csv(fred, "data/cleaned_data/fred_changes_clean.csv")
+
+glimpse(fred)
+```
+
+
+
 

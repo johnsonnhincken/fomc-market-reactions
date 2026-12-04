@@ -1,0 +1,2 @@
+Data file name: fred_changes_clean.csv
+Cleaning script: scripts/cleaning.qmd
