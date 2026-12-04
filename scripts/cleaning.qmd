@@ -144,6 +144,7 @@ Turn the Fama-French 3-factor file into one row per trading day since 1994 with 
 ```{r}
 
 # Read the 3-factor file. The first 4 lines are notes, so they are skipped.
+# read_csv warns about a parsing issue because of the copyright line at the bottom. That row is removed below.
 ff_factors_raw <- read_csv("data/imported_data/F-F_Research_Data_Factors_daily.csv", skip = 4, show_col_types = FALSE)
 
 # Name the date column, drop the copyright line (keep only 8-digit dates), turn YYYYMMDD into real dates,
@@ -164,6 +165,8 @@ glimpse(ff_factors)
 Turn the Fama-French 12-industry file into one row per trading day since 1994 with each industry's value-weighted daily return in percent.
 ```{r}
 # Read the 12-industry file. The first 9 lines are notes, so skip them.
+# read_csv warns about parsing issues because of the equal-weighted section's title 
+# and header rows and the copyright line. Those rows are removed below.
 ff_industry_raw <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv", skip = 9, show_col_types = FALSE)
 
 # Name the date column and keep only 8-digit dates (drops the copyright, section title, and blank lines).

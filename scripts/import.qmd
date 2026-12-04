@@ -104,6 +104,7 @@ download.file(ff_factors_url, ff_factors_zip, mode = "wb")
 unzip(ff_factors_zip, exdir = "data/imported_data")
 
 # The file starts with 4 lines of notes, so skip them. The column header is on line 5.
+# read_csv warns about a parsing issue because of the copyright line at the bottom. That row is removed in cleaning.qmd
 ff_factors <- read_csv("data/imported_data/F-F_Research_Data_Factors_daily.csv",
                        skip = 4, show_col_types = FALSE)
 
@@ -121,6 +122,8 @@ download.file(ff_industry_url, ff_industry_zip, mode = "wb")
 unzip(ff_industry_zip, exdir = "data/imported_data")
 
 # The file starts with 9 lines of notes, so skip them. The column header is on line 10.
+# read_csv warns about parsing issues because of the equal-weighted section's title and 
+# header rows and the copyright line. Those rows are removed in cleaning.qmd
 ff_industry <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv",
                         skip = 9, show_col_types = FALSE)
 
