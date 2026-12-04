@@ -36,6 +36,7 @@ fomc <- fomc |>
 
 # Market date = first trading day on or after the public announcement.
 # 3 conference-call decisions were announced the next day, and 15 Mar 2020 was a Sunday.
+# Found by checking each unscheduled meeting's Fed press release date (federalreserve.gov) and each decision's weekday.
 # Every other decision was announced on a trading day, so by default, market_date = decision_date.
 fomc <- fomc |>
   mutate(market_date = case_when(
@@ -140,7 +141,7 @@ glimpse(fred)
 ```
 
 ## Clean 4: Fama-French 3 factors (market return)
-
+Turn the Fama-French 3-factor file into one row per trading day since 1994 with the total U.S. stock market return (Mkt-RF + RF) in percent.
 ```{r}
 
 # Read the 3-factor file; the first 4 lines are notes, so they are skipped
@@ -161,7 +162,7 @@ write_csv(ff_factors, "data/cleaned_data/ff_market_return_clean.csv")
 glimpse(ff_factors)
 ```
 ## Clean 5: Fama-French 12 industries (the last cleaning section)
-
+Turn the Fama-French 12-industry file into one row per trading day since 1994 with each industry's value-weighted daily return in percent.
 ```{r}
 # Read the 12-industry file; the first 9 lines are notes, so skip them
 ff_industry_raw <- read_csv("data/imported_data/12_Industry_Portfolios_Daily.csv", skip = 9, show_col_types = FALSE)
@@ -187,6 +188,27 @@ glimpse(ff_industry)
 
 ```
 
+## Join: final dataset
+Combine the cleaned tables into one final dataset with one row per FOMC decision: add an NBER recession flag, then attach that day's market return, Treasury yield and VIX changes, and 12 industry returns by market_date.
+```{r}
+# NBER dates recessions by month; by its convention, a recession runs from the month after the peak through
+# the trough month (FRED calls this the trough method). Turn each market_date into the first day of its month
+# so it can be compared with the NBER months, join each decision to any recession it falls inside,
+# mark in_recession TRUE if it matched one, then drop the helper columns because we don't need them.
+fomc_final <- fomc |>
+  mutate(market_month = as.Date(format(market_date, "%Y-%m-01"))) |>
+  left_join(nber, join_by(market_month > peak_date, market_month <= trough_date)) |>
+  mutate(in_recession = !is.na(peak_date)) |>
+  select(-market_month, -peak_date, -trough_date)
 
+# Attach each decision's market reaction: total market return, yield and VIX changes, and the 12 industry returns,
+# which are all matched on market_date (the first trading day on or after the announcement).
+fomc_final <- fomc_final |>
+  left_join(ff_factors, join_by(market_date == date)) |>
+  left_join(fred, join_by(market_date == date)) |>
+  left_join(ff_industry, join_by(market_date == date))
 
+write_csv(fomc_final, "output/fomc_market_reactions.csv")
 
+glimpse(fomc_final)
+```

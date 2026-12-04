@@ -1,0 +1,2 @@
+Data file name: fomc_market_reactions.csv
+Cleaning script: scripts/cleaning.qmd
