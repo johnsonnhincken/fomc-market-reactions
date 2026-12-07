@@ -41,5 +41,7 @@ saved snapshot.
 - output/fomc_market_reactions.csv: the final dataset (one row per FOMC decision),
   with its source file and codebook in output/metadata/.
 
+## Kaggle
+https://www.kaggle.com/datasets/johnsonhincken/fomc-decisions-and-market-reactions-1994-2026 
 
 
