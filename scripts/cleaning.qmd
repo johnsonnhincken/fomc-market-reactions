@@ -154,7 +154,7 @@ ff_factors <- ff_factors_raw |>
   filter(str_detect(date, "^[0-9]{8}$")) |>
   mutate(date = as.Date(date, format = "%Y%m%d")) |>
   filter(date >= as.Date("1994-01-01")) |>
-  mutate(mkt_return = `Mkt-RF` + RF) |>
+  mutate(mkt_return = round(`Mkt-RF` + RF,2)) |>
   select(date, mkt_return)
 
 write_csv(ff_factors, "data/cleaned_data/ff_market_return_clean.csv")
